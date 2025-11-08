@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Carbon Track — Prototype Preview</title></head>
+<body>
+<h1>Carbon Track — Prototype Preview</h1>
+<p>This static page demonstrates how to call the simple backend endpoints (emissions + waste-image).</p>
+
+<h2>Emissions prediction (example)</h2>
+<form id="emForm">
+  <label>Power (kW): <input name="power" value="5" /></label><br/>
+  <label>Runtime (hours): <input name="runtime" value="8" /></label><br/>
+  <label>Efficiency score (0-1): <input name="eff" value="0.8" /></label><br/>
+  <button type="submit">Estimate CO₂ (kg)</button>
+</form>
+<pre id="emOut"></pre>
+
+<h2>Waste image classification (example)</h2>
+<input id="imgFile" type="file" accept="image/*" />
+<button id="imgBtn">Classify image</button>
+<pre id="imgOut"></pre>
+
+<script>
+const API = 'http://localhost:5001';
+document.getElementById('emForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const p = parseFloat(e.target.power.value);
+  const r = parseFloat(e.target.runtime.value);
+  const f = parseFloat(e.target.eff.value);
+  const resp = await fetch(API + '/predict/emissions', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({features:[p, r, f]})
+  });
+  document.getElementById('emOut').textContent = await resp.text();
+});
+
+document.getElementById('imgBtn').addEventListener('click', async () => {
+  const file = document.getElementById('imgFile').files[0];
+  if(!file){ alert('choose an image'); return; }
+  const fd = new FormData();
+  fd.append('image', file);
+  const resp = await fetch(API + '/predict/waste-image', { method:'POST', body: fd });
+  document.getElementById('imgOut').textContent = await resp.text();
+});
+</script>
+</body>
+</html>
